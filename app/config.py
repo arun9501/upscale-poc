@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -39,9 +39,9 @@ class UpscaleJobConfig:
     resize_strategy: ResizeStrategy = "two_step"
     preserve_audio: bool = True
     fps_mode: FpsMode = "source"
-    temp_dir: Path = Path("temp")
+    temp_dir: Path = field(default_factory=lambda: Path("temp"))
     force_upscale: bool = False
-    flashvsr: FlashVSRRuntimeConfig = FlashVSRRuntimeConfig()
+    flashvsr: FlashVSRRuntimeConfig = field(default_factory=FlashVSRRuntimeConfig)
 
 
 def default_model_dir() -> Path:
