@@ -39,21 +39,21 @@ def _normalize_model_variant(raw: str) -> ModelVariant:
     v = raw.strip().lower().replace("-", "_")
     if v not in {"full", "tiny", "tiny_long"}:
         raise ValueError(f"Unsupported model variant '{raw}'. Use: full, tiny, tiny_long.")
-    return v as ModelVariant  # type: ignore[return-value]
+    return v  # type: ignore[return-value]
 
 
 def _normalize_resize_strategy(raw: str) -> ResizeStrategy:
     v = raw.strip().lower()
     if v not in {"direct", "two_step", "auto"}:
         raise ValueError("resize_strategy must be one of: direct, two_step, auto.")
-    return v as ResizeStrategy  # type: ignore[return-value]
+    return v  # type: ignore[return-value]
 
 
 def _normalize_dtype(raw: str) -> DTypeStr:
     v = raw.strip().lower()
     if v not in {"bf16", "fp16"}:
         raise ValueError("dtype must be one of: bf16, fp16.")
-    return v as DTypeStr  # type: ignore[return-value]
+    return v  # type: ignore[return-value]
 
 
 def validate_and_plan(cli: ParsedCLI) -> tuple[UpscalePlan, VideoMetadata]:
