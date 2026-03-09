@@ -1,0 +1,13 @@
+torch>=2.0.0
+torchvision>=0.15.0
+einops>=0.6.0
+numpy>=1.24.0
+Pillow>=9.5.0
+safetensors>=0.4.0
+huggingface_hub>=0.19.0
+tqdm>=4.65.0
+opencv-python>=4.8.0
+
+# FlashVSR integration (ComfyUI-FlashVSR provides the FlashVSR package used here)
+ComfyUI-FlashVSR @ git+https://github.com/1038lab/ComfyUI-FlashVSR.git
+
