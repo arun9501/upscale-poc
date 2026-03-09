@@ -1691,8 +1691,91 @@ cp .env.example .env
 ## Installation steps (summary)
 
 - **Python**: 3.10+
-- **Pip dependencies**: `torch`, `opencv-python`, `einops`, `safetensors`, `huggingface_hub`, `ComfyUI-FlashVSR`, etc.
+- **Pip dependencies**: `torch`, `opencv-python`, `einops`, `safetensors`, `huggingface_hub`, etc.
 - **System tools**: `ffmpeg`, `ffprobe`.
+- **FlashVSR code**: upstream `ComfyUI-FlashVSR` installed manually from a local clone (see next section).
+
+## Installing ComfyUI-FlashVSR (required for this POC)
+
+This project uses the upstream `FlashVSR` Python package provided by `1038lab/ComfyUI-FlashVSR`.
+On modern `setuptools` versions, installing directly from Git can fail with:
+
+> error: Multiple top-level packages discovered in a flat-layout: ['FlashVSR', 'example_workflows'].
+
+To avoid this and keep installs reproducible, the recommended approach is:
+
+- **Fork** `1038lab/ComfyUI-FlashVSR` under your own GitHub account/organization.
+- **Patch** its `pyproject.toml` once to explicitly declare the `FlashVSR` package.
+- **Point** this repo's `requirements.txt` at your fork so `pip install -r requirements.txt` just works.
+
+### 1. Create and activate a virtual environment
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip setuptools wheel
+```
+
+Then install this repo's core dependencies (FlashVSR will be wired in after you set up your fork):
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Fork and patch ComfyUI-FlashVSR
+
+1. On GitHub, fork `1038lab/ComfyUI-FlashVSR` to your own account (e.g. `https://github.com/<your-github-username>/ComfyUI-FlashVSR`).
+2. In your fork, edit `pyproject.toml` and append the following at the end of the file:
+
+```toml
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["FlashVSR"]
+```
+
+This tells `setuptools` to build a distribution containing only the `FlashVSR` package
+and avoids the "multiple top-level packages" flat-layout error.
+
+### 3. Point `requirements.txt` at your fork
+
+In this repo's `requirements.txt`, replace `<your-github-username>` in the commented
+FlashVSR line with your actual GitHub username or organization, and then uncomment it:
+
+```text
+ComfyUI-FlashVSR @ git+https://github.com/<your-github-username>/ComfyUI-FlashVSR.git
+```
+
+After that, reinstall dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+You can verify that the package is importable with:
+
+```bash
+python -c "import FlashVSR; print(FlashVSR.__file__)"
+```
+
+If that command prints a path (no error), your FlashVSR integration is ready and
+you can run the CLI or `scripts/run_demo.sh` as documented below.
+
+### 4. Alternative: local clone (no fork)
+
+If you prefer not to fork, you can still install from a local clone instead
+of wiring it into `requirements.txt`:
+
+```bash
+git clone https://github.com/1038lab/ComfyUI-FlashVSR.git
+cd ComfyUI-FlashVSR
+# append the same [build-system] and [tool.setuptools] block to pyproject.toml
+pip install .
+```
+
+The rest of the setup and verification is the same as above.
 
 ## How to place or download models
 

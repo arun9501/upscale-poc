@@ -8,6 +8,25 @@ huggingface_hub>=0.19.0
 tqdm>=4.65.0
 opencv-python>=4.8.0
 
-# FlashVSR integration (ComfyUI-FlashVSR provides the FlashVSR package used here)
-ComfyUI-FlashVSR @ git+https://github.com/1038lab/ComfyUI-FlashVSR.git
+
+ComfyUI-FlashVSR @ git+https://github.com/arun9501/ComfyUI-FlashVSR.git
+
+# FlashVSR integration
+# Recommended: install from your own fork of `1038lab/ComfyUI-FlashVSR`
+# with a small `pyproject.toml` tweak (see README section
+# "Installing ComfyUI-FlashVSR (required for this POC)").
+#
+# After forking and patching `pyproject.toml` in your fork, replace
+# `<your-github-username>` below and uncomment this line so that
+# `pip install -r requirements.txt` can install FlashVSR directly:
+#
+# ComfyUI-FlashVSR @ git+https://github.com/<your-github-username>/ComfyUI-FlashVSR.git
+#
+# As an alternative, you can still install from a local clone instead of via pip:
+#   git clone https://github.com/1038lab/ComfyUI-FlashVSR.git
+#   cd ComfyUI-FlashVSR
+#   # add [tool.setuptools] packages = ["FlashVSR"] to pyproject.toml
+#   pip install .
+# Once installed (from fork or local clone), this project imports the upstream
+# `FlashVSR` package.
 
