@@ -1,3 +1,5 @@
+# upscale-poc
+
 ## Architecture summary
 
 - **CLI entrypoint**: `app/main.py` provides an `argparse`-based CLI that orchestrates the full pipeline.
