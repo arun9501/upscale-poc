@@ -9,7 +9,6 @@ ModelVariant = Literal["full", "tiny", "tiny_long"]
 ResizeStrategy = Literal["direct", "two_step", "auto"]
 DTypeStr = Literal["bf16", "fp16"]
 FpsMode = Literal["source"]
-FitMode = Literal["stretch", "letterbox"]
 
 
 SUPPORTED_VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
@@ -38,7 +37,6 @@ class UpscaleJobConfig:
     target_width: int
     target_height: int
     resize_strategy: ResizeStrategy = "two_step"
-    fit_mode: FitMode = "stretch"
     preserve_audio: bool = True
     fps_mode: FpsMode = "source"
     temp_dir: Path = field(default_factory=lambda: Path("temp"))

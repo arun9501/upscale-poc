@@ -10,7 +10,6 @@ from ..utils.ffmpeg_utils import (
     extract_audio,
     mux_video_audio,
     resize_video_with_ffmpeg,
-    interpolate_video_with_ffmpeg,
 )
 from ..utils.video_io import write_video_from_frames
 
@@ -41,30 +40,18 @@ def finalize_video(
     temp_dir = plan.temp_dir
     temp_dir.mkdir(parents=True, exist_ok=True)
 
-    video_for_mux = intermediate_video
-
     if plan.resize_strategy == "two_step":
         resized_video = temp_dir / "upscaled_resized.mp4"
         resize_video_with_ffmpeg(
-            input_video=video_for_mux,
+            input_video=intermediate_video,
             output_video=resized_video,
             target_width=plan.target_width,
             target_height=plan.target_height,
-            target_fps=plan.target_fps,
-            enable_interpolation=plan.enable_interpolation,
-            fit_mode=plan.fit_mode,
         )
         video_for_mux = resized_video
-    elif plan.enable_interpolation and plan.target_fps is not None:
-        # direct: intermediate is already at final resolution, but we still
-        # may want to interpolate FPS without resizing.
-        interpolated_video = temp_dir / "upscaled_interpolated.mp4"
-        interpolate_video_with_ffmpeg(
-            input_video=video_for_mux,
-            output_video=interpolated_video,
-            target_fps=plan.target_fps,
-        )
-        video_for_mux = interpolated_video
+    else:
+        # direct: intermediate is already at final resolution
+        video_for_mux = intermediate_video
 
     if preserve_audio:
         audio_path = temp_dir / "orig_audio.m4a"

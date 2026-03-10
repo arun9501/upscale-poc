@@ -125,42 +125,18 @@ def resize_video_with_ffmpeg(
     output_video: Path,
     target_width: int,
     target_height: int,
-    target_fps: Optional[float] = None,
-    enable_interpolation: bool = False,
-    fit_mode: str = "stretch",
 ) -> None:
     """
     Resize video to exact target resolution using ffmpeg.
-    Optionally apply motion interpolation (minterpolate) to change FPS.
     """
-    filters = []
-    if enable_interpolation and target_fps is not None and target_fps > 0:
-        filters.append(
-            f"minterpolate=fps={target_fps}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"
-        )
-
-    if fit_mode == "letterbox":
-        # Preserve aspect ratio, then pad to exact target dimensions.
-        filters.append(
-            f"scale={target_width}:{target_height}:force_original_aspect_ratio=decrease:flags=lanczos"
-        )
-        filters.append(
-            f"pad={target_width}:{target_height}:(ow-iw)/2:(oh-ih)/2:color=black"
-        )
-        filters.append("setsar=1")
-    else:
-        # Default: stretch to exact target size.
-        filters.append(f"scale={target_width}:{target_height}:flags=lanczos")
-
-    vf_filter = ",".join(filters)
-
+    scale_filter = f"scale={target_width}:{target_height}:flags=lanczos"
     cmd = [
         "ffmpeg",
         "-y",
         "-i",
         str(input_video),
         "-vf",
-        vf_filter,
+        scale_filter,
         "-c:v",
         "libx264",
         "-preset",
@@ -168,42 +144,6 @@ def resize_video_with_ffmpeg(
         "-crf",
         "18",
         "-an",
-    ]
-    if enable_interpolation and target_fps is not None and target_fps > 0:
-        cmd.extend(["-r", f"{target_fps}"])
-    cmd.append(str(output_video))
-    _run_subprocess(cmd)
-
-
-def interpolate_video_with_ffmpeg(
-    input_video: Path,
-    output_video: Path,
-    target_fps: float,
-) -> None:
-    """
-    Apply motion interpolation with ffmpeg's minterpolate filter,
-    preserving the original resolution.
-    """
-    if target_fps <= 0:
-        raise ValueError("target_fps must be positive for interpolation.")
-
-    vf_filter = f"minterpolate=fps={target_fps}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-i",
-        str(input_video),
-        "-vf",
-        vf_filter,
-        "-c:v",
-        "libx264",
-        "-preset",
-        "medium",
-        "-crf",
-        "18",
-        "-an",
-        "-r",
-        f"{target_fps}",
         str(output_video),
     ]
     _run_subprocess(cmd)

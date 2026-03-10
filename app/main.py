@@ -110,23 +110,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Force upscale even if source resolution >= target resolution.",
     )
-    parser.add_argument(
-        "--fit_mode",
-        type=str,
-        default="stretch",
-        help="How to fit into target resolution: stretch | letterbox.",
-    )
-    parser.add_argument(
-        "--enable_interpolation",
-        action="store_true",
-        help="Enable motion interpolation after upscaling to increase FPS.",
-    )
-    parser.add_argument(
-        "--target_fps",
-        type=float,
-        default=None,
-        help="Target FPS when interpolation is enabled (e.g. 60).",
-    )
 
     return parser
 
@@ -157,9 +140,6 @@ def main(argv: list[str] | None = None) -> None:
         fps_mode=args.fps_mode,
         temp_dir=args.temp_dir,
         force_upscale=args.force_upscale,
-        fit_mode=args.fit_mode,
-        enable_interpolation=args.enable_interpolation,
-        target_fps=args.target_fps,
     )
 
     plan, metadata = validate_and_plan(parsed)

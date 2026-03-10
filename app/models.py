@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Optional
 
-from .config import DTypeStr, ModelVariant, ResizeStrategy, FpsMode, FitMode
+from .config import DTypeStr, ModelVariant, ResizeStrategy, FpsMode
 
 
 @dataclass
@@ -47,7 +47,6 @@ class UpscalePlan:
     preserve_audio: bool
     fps_mode: FpsMode
     resize_strategy: ResizeStrategy
-    fit_mode: FitMode
     source_width: int
     source_height: int
     target_width: int
@@ -56,8 +55,6 @@ class UpscalePlan:
     intermediate_height: int
     flashvsr_scale: int
     flashvsr_settings: FlashVSRSettings
-    enable_interpolation: bool
-    target_fps: Optional[float] | None
 
 
 @dataclass
