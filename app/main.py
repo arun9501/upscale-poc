@@ -132,7 +132,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
-    configure_logging()
+    # Log both to stdout and to a file that can be tailed during long runs.
+    configure_logging(log_file=Path("flashvsr.log"))
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
