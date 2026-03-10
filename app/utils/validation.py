@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
-from ..config import SUPPORTED_VIDEO_EXTENSIONS, ResizeStrategy, ModelVariant, DTypeStr
+from ..config import SUPPORTED_VIDEO_EXTENSIONS, ResizeStrategy, ModelVariant, DTypeStr, FitMode
 from ..logger import get_logger
 from ..models import FlashVSRSettings, UpscalePlan, VideoMetadata
 from .file_utils import ensure_dir
@@ -33,6 +34,9 @@ class ParsedCLI:
     fps_mode: str
     temp_dir: Path
     force_upscale: bool
+    fit_mode: str
+    enable_interpolation: bool
+    target_fps: Optional[float]
 
 
 def _normalize_model_variant(raw: str) -> ModelVariant:
@@ -53,6 +57,13 @@ def _normalize_dtype(raw: str) -> DTypeStr:
     v = raw.strip().lower()
     if v not in {"bf16", "fp16"}:
         raise ValueError("dtype must be one of: bf16, fp16.")
+    return v  # type: ignore[return-value]
+
+
+def _normalize_fit_mode(raw: str) -> FitMode:
+    v = raw.strip().lower()
+    if v not in {"stretch", "letterbox"}:
+        raise ValueError("fit_mode must be one of: stretch, letterbox.")
     return v  # type: ignore[return-value]
 
 
@@ -108,9 +119,14 @@ def validate_and_plan(cli: ParsedCLI) -> tuple[UpscalePlan, VideoMetadata]:
                 f"Use --force_upscale to override."
             )
 
+    if cli.enable_interpolation:
+        if cli.target_fps is None or cli.target_fps <= 0:
+            raise ValueError("When --enable_interpolation is set, --target_fps must be a positive number.")
+
     resize_strategy = _normalize_resize_strategy(cli.resize_strategy)
     model_variant = _normalize_model_variant(cli.model_variant)
     dtype = _normalize_dtype(cli.dtype)
+    fit_mode = _normalize_fit_mode(cli.fit_mode)
 
     flashvsr_scale = cli.flashvsr_scale
     if flashvsr_scale not in (2, 4):
@@ -168,6 +184,7 @@ def validate_and_plan(cli: ParsedCLI) -> tuple[UpscalePlan, VideoMetadata]:
         preserve_audio=cli.preserve_audio,
         fps_mode="source",
         resize_strategy=resize_strategy,
+        fit_mode=fit_mode,
         source_width=metadata.width,
         source_height=metadata.height,
         target_width=cli.target_width,
@@ -176,6 +193,8 @@ def validate_and_plan(cli: ParsedCLI) -> tuple[UpscalePlan, VideoMetadata]:
         intermediate_height=intermediate_height,
         flashvsr_scale=flashvsr_scale,
         flashvsr_settings=flashvsr_settings,
+        enable_interpolation=cli.enable_interpolation,
+        target_fps=cli.target_fps if cli.enable_interpolation else None,
     )
 
     log.info(
