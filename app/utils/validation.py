@@ -62,8 +62,8 @@ def _normalize_dtype(raw: str) -> DTypeStr:
 
 def _normalize_fit_mode(raw: str) -> FitMode:
     v = raw.strip().lower()
-    if v not in {"stretch", "letterbox"}:
-        raise ValueError("fit_mode must be one of: stretch, letterbox.")
+    if v not in {"stretch", "letterbox", "max"}:
+        raise ValueError("fit_mode must be one of: stretch, letterbox, max.")
     return v  # type: ignore[return-value]
 
 
@@ -100,7 +100,10 @@ def validate_and_plan(cli: ParsedCLI) -> tuple[UpscalePlan, VideoMetadata]:
         )
 
     # Aspect ratio preservation (simple check; we do not override here)
-    src_ar = metadata.width / metadata.height
+    if metadata.sar_num is not None and metadata.sar_den is not None and metadata.sar_den != 0:
+        src_ar = (metadata.width * metadata.sar_num) / (metadata.height * metadata.sar_den)
+    else:
+        src_ar = metadata.width / metadata.height
     tgt_ar = cli.target_width / cli.target_height
     if abs(src_ar - tgt_ar) > 0.05:
         log.warning(
@@ -195,6 +198,8 @@ def validate_and_plan(cli: ParsedCLI) -> tuple[UpscalePlan, VideoMetadata]:
         flashvsr_settings=flashvsr_settings,
         enable_interpolation=cli.enable_interpolation,
         target_fps=cli.target_fps if cli.enable_interpolation else None,
+        source_sar_num=metadata.sar_num,
+        source_sar_den=metadata.sar_den,
     )
 
     log.info(

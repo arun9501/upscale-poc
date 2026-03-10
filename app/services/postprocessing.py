@@ -53,6 +53,8 @@ def finalize_video(
             target_fps=plan.target_fps,
             enable_interpolation=plan.enable_interpolation,
             fit_mode=plan.fit_mode,
+            sar_num=plan.source_sar_num,
+            sar_den=plan.source_sar_den,
         )
         video_for_mux = resized_video
     elif plan.enable_interpolation and plan.target_fps is not None:

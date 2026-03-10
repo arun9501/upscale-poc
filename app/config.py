@@ -9,7 +9,7 @@ ModelVariant = Literal["full", "tiny", "tiny_long"]
 ResizeStrategy = Literal["direct", "two_step", "auto"]
 DTypeStr = Literal["bf16", "fp16"]
 FpsMode = Literal["source"]
-FitMode = Literal["stretch", "letterbox"]
+FitMode = Literal["stretch", "letterbox", "max"]
 
 
 SUPPORTED_VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm", ".avi"}

@@ -114,7 +114,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--fit_mode",
         type=str,
         default="stretch",
-        help="How to fit into target resolution: stretch | letterbox.",
+        help="How to fit into target resolution: stretch | letterbox | max. "
+        "letterbox preserves aspect ratio and pads to target size; "
+        "max preserves aspect ratio and outputs at natural size (no downscale, no padding).",
     )
     parser.add_argument(
         "--enable_interpolation",

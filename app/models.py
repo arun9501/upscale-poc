@@ -17,6 +17,8 @@ class VideoMetadata:
     frame_count: Optional[int]
     duration: Optional[float]
     path: Path
+    sar_num: Optional[int] = None
+    sar_den: Optional[int] = None
 
 
 @dataclass
@@ -58,6 +60,8 @@ class UpscalePlan:
     flashvsr_settings: FlashVSRSettings
     enable_interpolation: bool
     target_fps: Optional[float] | None
+    source_sar_num: Optional[int] = None
+    source_sar_den: Optional[int] = None
 
 
 @dataclass

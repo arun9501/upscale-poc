@@ -39,7 +39,7 @@ def probe_video(path: Path) -> VideoMetadata:
         "-select_streams",
         "v:0",
         "-show_entries",
-        "stream=width,height,r_frame_rate,nb_frames,duration",
+        "stream=width,height,r_frame_rate,nb_frames,duration,sample_aspect_ratio",
         "-of",
         "json",
         str(path),
@@ -65,6 +65,19 @@ def probe_video(path: Path) -> VideoMetadata:
     duration_raw = s.get("duration")
     duration = float(duration_raw) if duration_raw is not None else None
 
+    sar_num: Optional[int] = None
+    sar_den: Optional[int] = None
+    sar_raw = s.get("sample_aspect_ratio")
+    if sar_raw and sar_raw != "0:1" and ":" in sar_raw:
+        sar_parts = sar_raw.split(":")
+        if len(sar_parts) == 2:
+            try:
+                n, d = int(sar_parts[0]), int(sar_parts[1])
+                if d > 0 and (n != 1 or d != 1):
+                    sar_num, sar_den = n, d
+            except ValueError:
+                pass
+
     return VideoMetadata(
         width=width,
         height=height,
@@ -72,6 +85,8 @@ def probe_video(path: Path) -> VideoMetadata:
         frame_count=nb_frames,
         duration=duration,
         path=path,
+        sar_num=sar_num,
+        sar_den=sar_den,
     )
 
 
@@ -128,16 +143,30 @@ def resize_video_with_ffmpeg(
     target_fps: Optional[float] = None,
     enable_interpolation: bool = False,
     fit_mode: str = "stretch",
+    sar_num: Optional[int] = None,
+    sar_den: Optional[int] = None,
 ) -> None:
     """
-    Resize video to exact target resolution using ffmpeg.
+    Resize video to target resolution using ffmpeg.
     Optionally apply motion interpolation (minterpolate) to change FPS.
+    When fit_mode is letterbox/max, preserves aspect ratio; SAR is applied
+    so display aspect ratio is correct for sources with non-square pixels.
     """
     filters = []
     if enable_interpolation and target_fps is not None and target_fps > 0:
         filters.append(
             f"minterpolate=fps={target_fps}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"
         )
+
+    apply_sar = (
+        fit_mode in ("letterbox", "max")
+        and sar_num is not None
+        and sar_den is not None
+        and sar_den > 0
+        and (sar_num != 1 or sar_den != 1)
+    )
+    if apply_sar:
+        filters.append(f"setsar={sar_num}:{sar_den}")
 
     if fit_mode == "letterbox":
         # Preserve aspect ratio, then pad to exact target dimensions.
@@ -148,8 +177,16 @@ def resize_video_with_ffmpeg(
             f"pad={target_width}:{target_height}:(ow-iw)/2:(oh-ih)/2:color=black"
         )
         filters.append("setsar=1")
+    elif fit_mode == "max":
+        # Preserve aspect ratio, scale to fit inside target (no padding).
+        # Output size may be smaller than target; no quality loss from downscale.
+        filters.append(
+            f"scale={target_width}:{target_height}:force_original_aspect_ratio=decrease:flags=lanczos"
+        )
+        if apply_sar:
+            filters.append("setsar=1")
     else:
-        # Default: stretch to exact target size.
+        # stretch: exact target size.
         filters.append(f"scale={target_width}:{target_height}:flags=lanczos")
 
     vf_filter = ",".join(filters)
