@@ -6,7 +6,7 @@
 - **Core config & models**: `app/config.py` and `app/models.py` define simple dataclasses for runtime settings, planned upscale steps, and benchmark output.
 - **Utilities**: `app/utils/` contains helpers for video I/O, ffmpeg probing/muxing, filesystem handling, and input validation.
 - **FlashVSR integration**: `app/services/flashvsr_runner.py` and `app/services/model_manager.py` wrap the upstream `FlashVSR` pipelines from `ComfyUI-FlashVSR`, adapting ComfyUI-specific preprocessing, padding, and tiling into a standalone service .
-- **Pre/post processing**: `app/services/preprocessing.py` and `app/services/postprocessing.py` normalize frames, write intermediate videos, and handle the final resize + audio passthrough.
+- **Pre/post processing**: `app/services/preprocessing.py` and `app/services/postprocessing.py` normalize frames, write intermediate videos, and handle the final resize + audio passthrough .
 
 ## Key repo assumptions being adapted
 
